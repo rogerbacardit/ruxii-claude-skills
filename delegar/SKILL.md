@@ -1,0 +1,73 @@
+---
+name: delegar
+description: Claude estructura y otros modelos gratuitos ejecutan, para gastar el mínimo de tokens de Claude. Úsala SIEMPRE, en cualquier proyecto, antes de empezar cualquier tarea de más de un par de pasos (código, textos, traducciones, leer documentos largos, análisis), salvo que el mensaje empiece por «claude:». También cuando el usuario pregunte qué modelo de IA conviene para algo.
+---
+
+# Delegar — Claude estructura, otros ejecutan
+
+Objetivo: gastar el mínimo de tokens de Claude. Claude piensa, divide, encarga y valida. El trabajo pesado lo hace otro modelo **gratuito**.
+
+## 1. ¿Delego?
+
+No delegues (hazlo tú) si se cumple cualquiera:
+
+- El mensaje empieza por **«claude:»**.
+- Es una tarea **fija de Claude**:
+  - lógica de APIs no documentadas o con comportamiento raro (en el Hub: KAMA, ScorePlay);
+  - export a Figma por capas, plugins de Figma, MCP de Figma/Blender/Ableton/AE;
+  - credenciales, `.env`, tokens, permisos;
+  - commits, push, merges, despliegues;
+  - decisiones de arquitectura o diseño de módulos;
+  - borrar o sobrescribir algo difícil de recuperar.
+- Escribir el encargo costaría más que hacerlo (cambio de 1–3 líneas, una pregunta corta).
+
+Todo lo demás se delega: textos e i18n, estilos y layout, cambios repetitivos, componentes que copian un patrón existente, scripts sueltos, resúmenes, leer documentos/PDF/vídeo largos, traducciones, borradores.
+
+## 2. ¿A quién?
+
+Solo herramientas **gratuitas**. Nunca GPT/Codex, Magnific ni nada de pago por uso.
+
+| Trabajo | Ejecutor | Comando |
+|---|---|---|
+| Código y edición de archivos (por defecto) | OpenCode + Ollama local, Qwen 3.6 27B | `~/.opencode/bin/opencode run --auto -m ollama/qwen3.6-27b-32k "$(cat ENCARGO)"` |
+| Código difícil o contexto grande | OpenCode + Kimi K2.6 (nube Ollama, gratis) | `-m ollama/kimi-k2.6:cloud` |
+| Cambio mínimo y rápido | OpenCode + Qwen 2.5 Coder 7B | `-m ollama/qwen2.5-coder:7b` |
+| Leer/resumir texto largo, PDF, vídeo, buscar en la web | Gemini CLI (solo plan gratuito) | `gemini -p "$(cat ENCARGO)"` |
+| Razonar / revisar un plan sin tocar archivos | Ollama directo | `ollama run deepseek-r1:32b < ENCARGO` |
+
+- Lanza desde la raíz del proyecto. Encargos largos: `run_in_background`.
+- Si `gemini` no está instalado, usa OpenCode + Kimi para ese trabajo.
+- Si Gemini pide pago o se acaba la cuota gratuita, no sigas: cambia a Ollama.
+- Tabla completa de qué modelo es mejor para cada cosa (también los no instalados): [modelos.md](modelos.md).
+
+## 3. Escribir el encargo
+
+Usa [plantilla-encargo.md](plantilla-encargo.md). Guárdalo en el scratchpad (`encargo-<tarea>.md`). Reglas:
+
+- **Autocontenido**: el otro modelo no ve esta conversación. Rutas exactas, qué hacer, qué NO tocar, cómo comprobar.
+- **Un encargo pequeño por llamada.** Si la tarea es grande, divídela tú en pasos y lánzalos uno a uno (o en paralelo si no se pisan).
+- Da un **archivo de referencia ya terminado** cuando haya que copiar un patrón: funciona mucho mejor que describirlo.
+- Pide que la respuesta final sea corta: lista de archivos tocados y nada más.
+- Antes de que edite archivos grandes que ya existen, copia una versión de seguridad al scratchpad.
+
+## 4. Revisar (decide tú cuánto)
+
+Revisar también gasta tokens: ajústalo al riesgo.
+
+- **Nada**: borradores, resúmenes, textos que el usuario va a leer igualmente.
+- **Rápido** (lo normal): `git diff --stat` + comprobación automática del proyecto (p. ej. `npx tsc --noEmit`) + mirar por encima el diff.
+- **A fondo, línea a línea**: si editó archivos grandes ya existentes, tocó algo visible para el usuario final o el modelo ya falló antes en algo parecido.
+
+Si falla: un nuevo encargo con el error concreto (máx. 2 reintentos), o arréglalo tú si es pequeño. Si el modelo destroza algo, restaura la copia y hazlo tú.
+
+## 5. Recomendar modelos
+
+Si para la tarea actual otro modelo sería claramente mejor (aunque no esté instalado o sea de pago), dilo en **una sola línea**, sin pasos de instalación:
+
+> 💡 Para esto el ideal sería **X** (motivo en 5 palabras).
+
+Una vez por tarea como mucho. No lo uses ni lo instales.
+
+## 6. Al usuario
+
+Explica en español sencillo qué has delegado y a quién solo si cambia algo para él. No narres cada encargo.
