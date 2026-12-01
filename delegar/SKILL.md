@@ -75,7 +75,10 @@ Una vez por tarea como mucho. No lo uses ni lo instales.
 
 ## 6. Modelo de la sesión
 
-La sesión arranca en Sonnet. Si la tarea es fija de Claude **y** difícil (arquitectura, bug raro, API extraña), sugiere en una línea: «Para esto conviene `/model opus`». Al terminar, recuerda volver con `/model sonnet`.
+La sesión arranca en Sonnet. Si la tarea es fija de Claude **y** difícil (arquitectura, bug raro, API extraña):
+
+- **Se puede encargar de forma autocontenida** (no depende del hilo de la conversación): lanza un subagente `model: opus` con un encargo completo (rutas, qué hacer, qué no tocar, respuesta corta). Solo se paga Opus durante esa tarea y la sesión sigue en Sonnet.
+- **Depende del hilo o será una conversación larga**: sugiere en una línea «Para esto conviene `/model opus`». No puedo cambiar el modelo de la sesión yo solo. Al terminar, recuerda volver con `/model sonnet`.
 
 ## 7. Al usuario
 
