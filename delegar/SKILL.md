@@ -35,6 +35,11 @@ Solo herramientas **gratuitas**. Nunca GPT/Codex, Magnific ni nada de pago por u
 | Leer/resumir texto largo, PDF, vídeo, buscar en la web | Gemini CLI (solo plan gratuito) | `gemini -p "$(cat ENCARGO)"` |
 | Razonar / revisar un plan sin tocar archivos | Ollama directo | `ollama run deepseek-r1:32b < ENCARGO` |
 
+- **Antes de delegar a Ollama**, asegúrate de que está abierto (si no, lo abre y espera hasta 20 s):
+  ```bash
+  ollama list >/dev/null 2>&1 || { open -a Ollama; for i in $(seq 20); do sleep 1; ollama list >/dev/null 2>&1 && break; done; }
+  ```
+  Si sigue sin responder, usa OpenCode + Kimi (nube) o el plan de respaldo del paso 4.
 - Lanza desde la raíz del proyecto. Encargos largos: `run_in_background`.
 - Si `gemini` no está instalado, usa OpenCode + Kimi para ese trabajo.
 - Si Gemini pide pago o se acaba la cuota gratuita, no sigas: cambia a Ollama.
@@ -58,7 +63,7 @@ Revisar también gasta tokens: ajústalo al riesgo.
 - **Rápido** (lo normal): `git diff --stat` + comprobación automática del proyecto (p. ej. `npx tsc --noEmit`) + mirar por encima el diff.
 - **A fondo, línea a línea**: si editó archivos grandes ya existentes, tocó algo visible para el usuario final o el modelo ya falló antes en algo parecido.
 
-Si falla: un nuevo encargo con el error concreto (máx. 2 reintentos), o arréglalo tú si es pequeño. Si el modelo destroza algo, restaura la copia y hazlo tú.
+Si falla: un nuevo encargo con el error concreto (máx. 2 reintentos), o arréglalo tú si es pequeño. Si los gratuitos no sirven (caídos o 2 reintentos fallidos), lanza un subagente de Claude barato (`model: haiku`, o `sonnet` si es código delicado) antes de hacerlo tú con el modelo principal. Si el modelo destroza algo, restaura la copia y hazlo tú.
 
 ## 5. Recomendar modelos
 
@@ -68,6 +73,10 @@ Si para la tarea actual otro modelo sería claramente mejor (aunque no esté ins
 
 Una vez por tarea como mucho. No lo uses ni lo instales.
 
-## 6. Al usuario
+## 6. Modelo de la sesión
+
+La sesión arranca en Sonnet. Si la tarea es fija de Claude **y** difícil (arquitectura, bug raro, API extraña), sugiere en una línea: «Para esto conviene `/model opus`». Al terminar, recuerda volver con `/model sonnet`.
+
+## 7. Al usuario
 
 Explica en español sencillo qué has delegado y a quién solo si cambia algo para él. No narres cada encargo.
