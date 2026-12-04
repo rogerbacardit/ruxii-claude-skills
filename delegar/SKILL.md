@@ -90,3 +90,14 @@ La sesión arranca en Sonnet. Si la tarea es fija de Claude **y** difícil (arqu
 ## 7. Al usuario
 
 Explica en español sencillo qué has delegado y a quién solo si cambia algo para él. No narres cada encargo.
+
+## 8. Informe de gasto (automático, mínimo)
+
+Al terminar una tarea en la que hayas delegado algo, ejecuta `~/.claude/skills/delegar/informe.sh` y pega su salida tal cual (2-3 líneas: ahorro %, y por recurso tokens, % del total y tokens/min). Sin prosa extra. Si no delegaste nada, no muestres nada.
+
+- Para que cuente, lanza los encargos con el envoltorio en vez de directamente:
+  `~/.claude/skills/delegar/gasto.sh <etiqueta> ENCARGO SALIDA -- ~/.opencode/bin/opencode run --format json --auto -m ... "$(cat ENCARGO)"`
+  (etiqueta: `qwen`, `kimi`, `gemini`, `ollama`…). Añade una línea a `gasto.log`; tokens reales si el CLI los da, si no `~` estimados.
+- Subagentes Claude: pasa sus tokens como 2.º argumento: `informe.sh 1 <tokens>`.
+- Total acumulado: `informe.sh 7` (semana).
+- El ahorro % = tokens de recursos gratuitos / total.
