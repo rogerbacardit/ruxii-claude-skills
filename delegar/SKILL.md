@@ -40,7 +40,14 @@ Solo herramientas **gratuitas**. Nunca GPT/Codex, Magnific ni nada de pago por u
   ollama list >/dev/null 2>&1 || { open -a Ollama; for i in $(seq 20); do sleep 1; ollama list >/dev/null 2>&1 && break; done; }
   ```
   Si sigue sin responder, usa OpenCode + Kimi (nube) o el plan de respaldo del paso 4.
-- Lanza desde la raíz del proyecto. Encargos largos: `run_in_background`.
+- Lanza desde la raíz del proyecto.
+- **Que Qwen no se caiga** (lección: un encargo de 2 archivos largos en primer plano superó los 10 min y se perdió):
+  1. **Siempre en segundo plano** (`run_in_background: true`) y con salida a archivo: `... > $S/out-<tarea>.txt 2>&1`. Nunca esperes en primer plano.
+  2. **Un archivo (o una sección) por encargo.** Si el encargo toca más de ~150 líneas nuevas o 2 archivos, pártelo.
+  3. **No lances dos encargos a la vez con el mismo modelo local**, ni si hay otro `opencode` en marcha (`pgrep -fl "opencode run"`): se pisan y van lentísimo. Espera, o usa Kimi (nube) para el segundo.
+  4. **Mantén el modelo cargado** para evitar recargas de 17 GB: `OLLAMA_KEEP_ALIVE=30m` delante del comando (o `ollama run qwen3.6-27b-32k "" --keepalive 30m`).
+  5. **Plazo**: si a los 8 min no hay avance (`git diff --stat` o el archivo de salida sin cambios), mata ese encargo (`pkill -f "opencode run"` solo el tuyo, por PID) y relánzalo más pequeño con Kimi (`ollama/kimi-k2.6:cloud`). Si también falla, subagente `haiku`/`sonnet`; no lo hagas tú con el modelo principal salvo que sea corto.
+  6. **Revisa siempre el resultado** con `git diff --stat`: un encargo "terminado" puede haber tocado una sola línea.
 - Si `gemini` no está instalado, usa OpenCode + Kimi para ese trabajo.
 - Si Gemini pide pago o se acaba la cuota gratuita, no sigas: cambia a Ollama.
 - Tabla completa de qué modelo es mejor para cada cosa (también los no instalados): [modelos.md](modelos.md).
